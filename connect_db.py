@@ -1,7 +1,7 @@
 import argparse
 import psycopg2
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 import re
 
@@ -12,11 +12,11 @@ def get_db_connection():
     conn = None
     try:
         conn = psycopg2.connect(
-            host="localhost",
-            port=5433,
-            database="realestate_db",
-            user="postgres",
-            password="1234"
+            host=os.getenv("DB_HOST", "localhost"),
+            port=int(os.getenv("DB_PORT", "5433")),
+            database=os.getenv("DB_NAME", "realestate_db"),
+            user=os.getenv("DB_USER", "postgres"),
+            password=os.getenv("DB_PASSWORD", "1234")
         )
         yield conn
     finally:
@@ -92,9 +92,14 @@ def register_user(email, name, user_type):
                     ''', (email, 'Job Title', 'Agency Name', 'Contact Info'))
                 elif user_type == 'renter':
                     cur.execute('''
-                        INSERT INTO Renter (Email, Budget, Preferred_Location, Move_in_Date, Reward_Points)
-                        VALUES (%s, %s, %s, %s, %s)
-                    ''', (email, 0.0, 'Preferred Location', '2025-01-01', 0))
+                        INSERT INTO Renter (Email, Budget, Preferred_Location, Move_in_Date)
+                        VALUES (%s, %s, %s, %s)
+                    ''', (email, 0.0, 'Preferred Location', '2025-01-01'))
+                    cur.execute('''
+                        INSERT INTO RewardProgram (Email, Points)
+                        VALUES (%s, %s)
+                        ON CONFLICT (Email) DO NOTHING
+                    ''', (email, 0))
                 conn.commit()
         print(f"""Registration successful!
               User: {name}
@@ -203,8 +208,9 @@ def manage_properties(action, property_id=None, property_info=None):
                     property_id = cur.fetchone()[0]
 
                     # Handle subtype-specific information
-                    property_type = info[8].lower()
-                    if property_type == 'house':
+                    property_type = info[8]
+                    normalized_type = property_type.replace('_', ' ').strip().lower()
+                    if normalized_type == 'house':
                         if len(info) < 11:
                             print("House properties require number of rooms.")
                             return
@@ -212,7 +218,7 @@ def manage_properties(action, property_id=None, property_info=None):
                             INSERT INTO House (Property_ID, Number_of_rooms)
                             VALUES (%s, %s);
                         ''', (property_id, info[10]))
-                    elif property_type == 'apartment':
+                    elif normalized_type == 'apartment':
                         if len(info) < 12:
                             print("Apartment properties require number of rooms and floor.")
                             return
@@ -220,14 +226,14 @@ def manage_properties(action, property_id=None, property_info=None):
                             INSERT INTO Apartment (Property_ID, Number_of_rooms, Floor)
                             VALUES (%s, %s, %s);
                         ''', (property_id, info[10], info[11]))
-                    elif property_type == 'vacation_home':
-                        if len(info) < 12:
-                            print("Vacation home properties require number of rooms and amenities.")
+                    elif normalized_type == 'vacation home':
+                        if len(info) < 11:
+                            print("Vacation home properties require number of rooms.")
                             return
                         cur.execute('''
-                            INSERT INTO Vacation_Home (Property_ID, Number_of_rooms, Amenities)
-                            VALUES (%s, %s, %s);
-                        ''', (property_id, info[10], info[11]))
+                            INSERT INTO Vacation_Home (Property_ID, Number_of_rooms)
+                            VALUES (%s, %s);
+                        ''', (property_id, info[10]))
 
                     print(f"""Property added!
                           Property ID: {property_id}
@@ -242,14 +248,13 @@ def manage_properties(action, property_id=None, property_info=None):
                           """)
                     
                     # Print subtype-specific information
-                    if property_type == 'house':
+                    if normalized_type == 'house':
                         print(f"Number of rooms: {info[10]}")
-                    elif property_type == 'apartment':
+                    elif normalized_type == 'apartment':
                         print(f"Number of rooms: {info[10]}")
                         print(f"Floor: {info[11]}")
-                    elif property_type == 'vacation_home':
+                    elif normalized_type == 'vacation home':
                         print(f"Number of rooms: {info[10]}")
-                        print(f"Amenities: {info[11]}")
 
                 elif action == 'modify':
                     if not property_id or not property_info:
@@ -271,25 +276,25 @@ def manage_properties(action, property_id=None, property_info=None):
 
                     # Update subtype-specific information if provided
                     if len(fields) > 5:  # If subtype info is provided
-                        property_type = fields[4].lower()
-                        if property_type == 'house' and len(fields) > 6:
+                        normalized_type = fields[4].replace('_', ' ').strip().lower()
+                        if normalized_type == 'house' and len(fields) > 6:
                             cur.execute('''
                                 UPDATE House
                                 SET Number_of_rooms = %s
                                 WHERE Property_ID = %s;
                             ''', (fields[6], property_id))
-                        elif property_type == 'apartment' and len(fields) > 7:
+                        elif normalized_type == 'apartment' and len(fields) > 7:
                             cur.execute('''
                                 UPDATE Apartment
                                 SET Number_of_rooms = %s, Floor = %s
                                 WHERE Property_ID = %s;
                             ''', (fields[6], fields[7], property_id))
-                        elif property_type == 'vacation_home' and len(fields) > 7:
+                        elif normalized_type == 'vacation home' and len(fields) > 6:
                             cur.execute('''
                                 UPDATE Vacation_Home
-                                SET Number_of_rooms = %s, Amenities = %s
+                                SET Number_of_rooms = %s
                                 WHERE Property_ID = %s;
-                            ''', (fields[6], fields[7], property_id))
+                            ''', (fields[6], property_id))
 
                     print(f"""Property modified!
                           Property ID: {property_id}
@@ -304,13 +309,13 @@ def manage_properties(action, property_id=None, property_info=None):
                     
                     # Delete from subtype table first
                     cur.execute('SELECT Type FROM Property WHERE Property_ID = %s', (property_id,))
-                    property_type = cur.fetchone()[0].lower()
+                    property_type = cur.fetchone()[0].replace('_', ' ').strip().lower()
                     
                     if property_type == 'house':
                         cur.execute('DELETE FROM House WHERE Property_ID = %s', (property_id,))
                     elif property_type == 'apartment':
                         cur.execute('DELETE FROM Apartment WHERE Property_ID = %s', (property_id,))
-                    elif property_type == 'vacation_home':
+                    elif property_type == 'vacation home':
                         cur.execute('DELETE FROM Vacation_Home WHERE Property_ID = %s', (property_id,))
                     
                     # Then delete from Property table
@@ -336,7 +341,7 @@ def search_properties(location, date, property_type=None, min_bedrooms=None, max
                         CASE 
                             WHEN p.Type = 'House' THEN h.Number_of_rooms::text
                             WHEN p.Type = 'Apartment' THEN a.Number_of_rooms::text || ', Floor ' || a.Floor::text
-                            WHEN p.Type = 'Vacation_Home' THEN v.Number_of_rooms::text || ', ' || v.Amenities
+                            WHEN p.Type = 'Vacation Home' THEN v.Number_of_rooms::text
                             ELSE NULL
                         END as Subtype_Info
                     FROM Property p
@@ -347,10 +352,10 @@ def search_properties(location, date, property_type=None, min_bedrooms=None, max
                     AND NOT EXISTS (
                         SELECT 1 FROM Booking b
                         WHERE b.Property_ID = p.Property_ID
-                          AND %s BETWEEN b.Start_Date AND b.End_Date
+                          AND b.Booking_Date = %s
                     )
                 '''
-                params = [location, date]
+                params = [location, date.date()]
                 if property_type:
                     query += ' AND p.Type = %s'
                     params.append(property_type)
@@ -401,19 +406,6 @@ def book_property(property_id, start_date, end_date, payment_method):
                     print("Invalid payment method.")
                     return
 
-                cur.execute('''
-                    SELECT 1 FROM Booking
-                    WHERE Property_ID = %s
-                    AND (
-                        (Start_Date <= %s AND End_Date >= %s) OR
-                        (Start_Date <= %s AND End_Date >= %s) OR
-                        (Start_Date >= %s AND End_Date <= %s)
-                    )
-                ''', (property_id, start_date, start_date, end_date, end_date, start_date, end_date))
-                if cur.fetchone():
-                    print("Property is not available for the selected period.")
-                    return
-
                 cur.execute('SELECT Price, Street, City, State, Zip, Type, Description FROM Property WHERE Property_ID = %s', (property_id,))
                 prop = cur.fetchone()
                 if not prop:
@@ -427,21 +419,33 @@ def book_property(property_id, start_date, end_date, payment_method):
                     return
                 total_cost = days * price
 
-                # Add reward points equal to the rental price
-                cur.execute('''
-                    UPDATE Renter
-                    SET Reward_Points = Reward_Points + %s
-                    WHERE Email = %s
-                ''', (total_cost, session_email))
+                for day_offset in range(days):
+                    booking_date = (start_date + timedelta(days=day_offset)).date()
+                    cur.execute('''
+                        SELECT 1 FROM Booking
+                        WHERE Property_ID = %s AND Booking_Date = %s
+                    ''', (property_id, booking_date))
+                    if cur.fetchone():
+                        print(f"Property is not available on {booking_date}.")
+                        return
+
+                for day_offset in range(days):
+                    booking_date = (start_date + timedelta(days=day_offset)).date()
+                    cur.execute('''
+                        INSERT INTO Booking (Property_ID, Renter_Email, Booking_Date, Card_Number)
+                        VALUES (%s, %s, %s, %s)
+                    ''', (property_id, session_email, booking_date, payment_method))
 
                 cur.execute('''
-                    INSERT INTO Booking (Property_ID, Renter_Email, Booking_Date, Card_Number, Start_Date, End_Date)
-                    VALUES (%s, %s, %s, %s, %s, %s)
-                ''', (property_id, session_email, datetime.now().date(), payment_method, start_date, end_date))
+                    INSERT INTO RewardProgram (Email, Points)
+                    VALUES (%s, %s)
+                    ON CONFLICT (Email) DO UPDATE
+                    SET Points = RewardProgram.Points + EXCLUDED.Points
+                ''', (session_email, int(total_cost)))
                 conn.commit()
 
                 # Get updated reward points
-                cur.execute('SELECT Reward_Points FROM Renter WHERE Email = %s', (session_email,))
+                cur.execute('SELECT Points FROM RewardProgram WHERE Email = %s', (session_email,))
                 reward_points = cur.fetchone()[0]
 
                 print(f"""Booking successful!
@@ -471,65 +475,40 @@ def manage_bookings(action, booking_id=None):
                 if action == 'view':
                     if role == 'renter':
                         cur.execute('''
-                            SELECT b.Booking_ID, b.Property_ID, b.Start_Date, b.End_Date, b.Card_Number, p.Price, p.Street, p.City, p.State, p.Zip, p.Type, p.Description
+                            SELECT b.Booking_ID, b.Property_ID, b.Booking_Date, b.Card_Number, p.Price, p.Street, p.City, p.State, p.Zip, p.Type, p.Description
                             FROM Booking b
                             JOIN Property p ON b.Property_ID = p.Property_ID
                             WHERE b.Renter_Email = %s;
                         ''', (session_email,))
                         bookings = cur.fetchall()
                         for booking in bookings:
-                            start_date = booking[2]
-                            end_date = booking[3]
-                            if start_date is None or end_date is None:
-                                print(f"""BookingID: {booking[0]}
-                                      PropertyID: {booking[1]}
-                                      Period: MISSING DATES
-                                      Card: {booking[4]}
-                                      Total: UNKNOWN
-                                      """)
-                                continue
-                            days = (end_date - start_date).days
-                            total_cost = days * float(booking[5])
                             print(f"""BookingID: {booking[0]}
                                   PropertyID: {booking[1]}
-                                  Address: {booking[6]}, {booking[7]}, {booking[8]} {booking[9]}
-                                  Type: {booking[10]}
-                                  Description: {booking[11]}
-                                  Period: {start_date} to {end_date}
-                                  Card: {booking[4]}
-                                  Total: ${total_cost:.2f}
+                                  Date: {booking[2]}
+                                  Card: {booking[3]}
+                                  Address: {booking[5]}, {booking[6]}, {booking[7]} {booking[8]}
+                                  Type: {booking[9]}
+                                  Description: {booking[10]}
+                                  Total: ${float(booking[4]):.2f}
                                   """)
                     elif role == 'agent':
                         cur.execute('''
-                            SELECT b.Booking_ID, b.Property_ID, b.Start_Date, b.End_Date, b.Card_Number, b.Renter_Email, p.Price, p.Street, p.City, p.State, p.Zip, p.Type, p.Description
+                            SELECT b.Booking_ID, b.Property_ID, b.Booking_Date, b.Card_Number, b.Renter_Email, p.Price, p.Street, p.City, p.State, p.Zip, p.Type, p.Description
                             FROM Booking b
                             JOIN Property p ON b.Property_ID = p.Property_ID
                             WHERE p.Agent_Email = %s;
                         ''', (session_email,))
                         bookings = cur.fetchall()
                         for booking in bookings:
-                            start_date = booking[2]
-                            end_date = booking[3]
-                            if start_date is None or end_date is None:
-                                print(f"""BookingID: {booking[0]}
-                                      PropertyID: {booking[1]}
-                                      Period: MISSING DATES
-                                      Card: {booking[4]}
-                                      Renter: {booking[5]}
-                                      Total: UNKNOWN
-                                      """)
-                                continue
-                            days = (end_date - start_date).days
-                            total_cost = days * float(booking[6])
                             print(f"""BookingID: {booking[0]}
                                   PropertyID: {booking[1]}
-                                  Address: {booking[7]}, {booking[8]}, {booking[9]} {booking[10]}
-                                  Type: {booking[11]}
-                                  Description: {booking[12]}
-                                  Period: {start_date} to {end_date}
-                                  Card: {booking[4]}
-                                  Renter: {booking[5]}
-                                  Total: ${total_cost:.2f}
+                                  Date: {booking[2]}
+                                  Card: {booking[3]}
+                                  Renter: {booking[4]}
+                                  Address: {booking[6]}, {booking[7]}, {booking[8]} {booking[9]}
+                                  Type: {booking[10]}
+                                  Description: {booking[11]}
+                                  Total: ${float(booking[5]):.2f}
                                   """)
                 elif action == 'cancel' and booking_id:
                     # Fetch booking details for refund message
@@ -702,7 +681,7 @@ def view_reward_points():
     try:
         with get_db_connection() as conn:
             with conn.cursor() as cur:
-                cur.execute('SELECT Reward_Points FROM Renter WHERE Email = %s', (session_email,))
+                cur.execute('SELECT Points FROM RewardProgram WHERE Email = %s', (session_email,))
                 result = cur.fetchone()
                 if result:
                     print(f"""Reward Points Information:

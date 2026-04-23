@@ -1,9 +1,14 @@
 from flask import Flask, request, redirect, url_for, session, render_template_string, flash, abort
 import psycopg2
+from psycopg2 import errors
 from datetime import datetime, timedelta
 
 app = Flask(__name__)
 app.secret_key = 'supersecretkey'
+
+
+def create_app():
+    return app
 
 def get_db_connection():
     return psycopg2.connect(
@@ -570,11 +575,16 @@ def add_card():
                 if cur.fetchone():
                     flash('This card is already registered.')
                     return redirect(url_for('add_card'))
-                cur.execute('''
-                    INSERT INTO CreditCard (Card_Number, CVV, Expiry_Date, Renter_Email, Billing_Address)
-                    VALUES (%s, %s, %s, %s, %s)
-                ''', (card_number, cvv, expiry_date, email, billing_address))
-                conn.commit()
+                try:
+                    cur.execute('''
+                        INSERT INTO CreditCard (Card_Number, CVV, Expiry_Date, Renter_Email, Billing_Address)
+                        VALUES (%s, %s, %s, %s, %s)
+                    ''', (card_number, cvv, expiry_date, email, billing_address))
+                    conn.commit()
+                except errors.UniqueViolation:
+                    conn.rollback()
+                    flash('This card number is already in use.')
+                    return redirect(url_for('add_card'))
         flash('Credit card added!')
         return redirect(url_for('cards'))
     return render_template_string('''
@@ -1499,6 +1509,15 @@ def neighborhoods():
         <body>
             <div class="container">
                 <h2>Neighborhoods</h2>
+                {% with messages = get_flashed_messages() %}
+                  {% if messages %}
+                    <div class="flash-messages">
+                        {% for msg in messages %}
+                            <div class="flash-message">{{ msg }}</div>
+                        {% endfor %}
+                    </div>
+                  {% endif %}
+                {% endwith %}
                 <a href="{{ url_for('add_neighborhood') }}" class="btn">Add Neighborhood</a>
                 <div class="property-details">
                     {% for n in neighborhoods %}
