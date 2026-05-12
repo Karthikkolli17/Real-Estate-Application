@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Add Credit Card - Real Estate Management{% endblock %}
+{% block heading %}<h2>Add Credit Card</h2>{% endblock %}
+{% block content %}
+    <form method="post">
+        <div><label for="card_number">Card Number:</label><input type="text" id="card_number" name="card_number" maxlength="16" required></div>
+        <div><label for="cvv">CVV:</label><input type="text" id="cvv" name="cvv" maxlength="3" required></div>
+        <div>
+            <label for="expiry_month">Expiry Month:</label>
+            <select id="expiry_month" name="expiry_month" required>
+                {% for month in range(1, 13) %}
+                    <option value="{{ '%02d' % month }}">{{ '%02d' % month }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="expiry_year">Expiry Year:</label>
+            <select id="expiry_year" name="expiry_year" required>
+                {% for year in range(datetime.now().year, datetime.now().year + 10) %}
+                    <option value="{{ year }}">{{ year }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label for="billing_address">Billing Address:</label>
+            <select id="billing_address" name="billing_address" required>
+                {% for addr in addresses %}
+                    <option value="{{ addr[0] }}">{{ addr[1] }}, {{ addr[2] }}, {{ addr[3] }} {{ addr[4] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="btn-group">
+            <input type="submit" value="Add" class="btn">
+            <a href="{{ url_for('cards.list_cards') }}" class="btn">Back</a>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Book Property - Real Estate Management{% endblock %}
+{% block heading %}<h2>Book Property</h2>{% endblock %}
+{% block content %}
+    <div class="property-card">
+        <h3>Property Details</h3>
+        <p>Address: {{ prop[0][0] }}, {{ prop[0][1] }}, {{ prop[0][2] }} {{ prop[0][3] }}</p>
+        <p class="price">Price: ${{ prop[0][4] }}/day</p>
+        <p>Type: {{ prop[0][5] }}</p>
+        <p>Description: {{ prop[0][6] }}</p>
+        <div class="neighborhood-info">
+            <p>Crime Rate: {{ prop[0][7] if prop[0][7] else 'N/A' }}</p>
+            <p>Nearby Schools: {{ prop[0][8] if prop[0][8] else 'N/A' }}</p>
+        </div>
+    </div>
+    <form method="post" class="booking-form">
+        <div>
+            <label for="card">Select Card:</label>
+            <select name="card" id="card" required>
+                {% for c in cards %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+            </select>
+        </div>
+        <div><label for="start_date">Start Date:</label><input type="date" name="start_date" id="start_date" required></div>
+        <div><label for="duration">Duration (days):</label><input type="number" name="duration" id="duration" min="1" required></div>
+        <input type="submit" value="Book Property" class="btn">
+    </form>
+    <a href="{{ url_for('search.search') }}" class="btn">Back to Search</a>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Reward Points History - Real Estate Management{% endblock %}
+{% block heading %}<h2>Reward Points History</h2>{% endblock %}
+{% block content %}
+    <div class="property-card">
+        <h3>Current Total Points</h3>
+        <p class="points">{{ total_points|int }}</p>
+    </div>
+    <h3>Booking History</h3>
+    <div class="property-details">
+        {% for b in bookings %}
+            <div class="property-card">
+                <h3>Booking ID: {{ b[0] }}</h3>
+                <p>Date: {{ b[1] }}</p>
+                <p>Property ID: {{ b[2] }}</p>
+                <p>Address: {{ b[3] }}, {{ b[4] }}, {{ b[5] }} {{ b[6] }}</p>
+                <p>Price per day: ${{ b[7] }}</p>
+                <p>Duration: {{ b[9] }} days</p>
+                <p class="points">Points Earned: {{ b[8]|int }}</p>
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('rewards.view') }}" class="btn">Back to Rewards</a>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}

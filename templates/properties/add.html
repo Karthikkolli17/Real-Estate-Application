@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Add Property - Real Estate Management{% endblock %}
+{% block heading %}<h2>Add Property</h2>{% endblock %}
+{% block content %}
+    <form method="post">
+        <div><label for="street">Street:</label><input type="text" id="street" name="street" required></div>
+        <div><label for="city">City:</label><input type="text" id="city" name="city" required></div>
+        <div><label for="state">State:</label><input type="text" id="state" name="state" required></div>
+        <div><label for="zip">Zip:</label><input type="text" id="zip" name="zip" required></div>
+        <div><label for="price">Price:</label><input type="number" id="price" name="price" step="0.01" required></div>
+        <div><label for="available">Available:</label><input type="checkbox" id="available" name="available"></div>
+        <div><label for="square_footage">Square Footage:</label><input type="number" id="square_footage" name="square_footage" step="0.01" required></div>
+        <div><label for="description">Description:</label><textarea id="description" name="description" required></textarea></div>
+        <div>
+            <label for="type">Type:</label>
+            <select id="type" name="type" required onchange="showTypeSpecificFields()">
+                <option value="House">House</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Commercial Building">Commercial Building</option>
+                <option value="Vacation Home">Vacation Home</option>
+                <option value="Land">Land</option>
+            </select>
+        </div>
+        <div id="rooms-field" style="display: none;">
+            <label for="number_of_rooms">Number of Rooms:</label>
+            <input type="number" id="number_of_rooms" name="number_of_rooms" min="1">
+        </div>
+        <div id="building-type-field" style="display: none;">
+            <label for="building_type">Floor:</label>
+            <input type="number" id="building_type" name="building_type" min="1">
+        </div>
+        <div id="business-type-field" style="display: none;">
+            <label for="business_type">Business Type:</label>
+            <input type="text" id="business_type" name="business_type">
+        </div>
+        <div id="purpose-field" style="display: none;">
+            <label for="purpose_of_land">Purpose of Land:</label>
+            <textarea id="purpose_of_land" name="purpose_of_land"></textarea>
+        </div>
+        <div>
+            <label for="neighborhood">Neighborhood:</label>
+            <select id="neighborhood" name="neighborhood" required>
+                {% for n in neighborhoods %}<option value="{{ n[0] }}">{{ n[0] }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="btn-group">
+            <input type="submit" value="Add" class="btn">
+            <a href="{{ url_for('properties.list_properties') }}" class="btn">Back</a>
+        </div>
+    </form>
+{% endblock %}
+{% block scripts %}{% include "properties/form_fields.html" %}{% endblock %}

@@ -1,40 +1,13 @@
 import argparse
-import psycopg2
-from contextlib import contextmanager
-from datetime import datetime, timedelta
 import os
-import re
+from datetime import datetime, timedelta
+
+import psycopg2  # noqa: F401  (retained for transitive use in queries)
+
+from app.db import get_db_connection
+from app.validators import is_valid_card, is_valid_email, is_valid_expiry
 
 SESSION_FILE = 'session.txt'
-
-@contextmanager
-def get_db_connection():
-    conn = None
-    try:
-        conn = psycopg2.connect(
-            host=os.getenv("DB_HOST", "localhost"),
-            port=int(os.getenv("DB_PORT", "5433")),
-            database=os.getenv("DB_NAME", "realestate_db"),
-            user=os.getenv("DB_USER", "postgres"),
-            password=os.getenv("DB_PASSWORD", "1234")
-        )
-        yield conn
-    finally:
-        if conn is not None:
-            conn.close()
-
-def is_valid_email(email):
-    return re.match(r"[^@]+@[^@]+\.[^@]+", email)
-
-def is_valid_card(card):
-    return card.isdigit() and len(card) == 16
-
-def is_valid_expiry(expiry):
-    try:
-        exp_date = datetime.strptime(expiry, "%Y-%m-%d")
-        return exp_date > datetime.now()
-    except Exception:
-        return False
 
 def save_session(email, role):
     with open(SESSION_FILE, 'w') as f:

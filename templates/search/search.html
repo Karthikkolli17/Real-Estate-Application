@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Search Properties - Real Estate Management{% endblock %}
+{% block heading %}<h2>Search Properties</h2>{% endblock %}
+{% block content %}
+    <form method="post" class="search-form">
+        <div><label for="location">City:</label><input type="text" id="location" name="location"></div>
+        <div>
+            <label for="ptype">Type:</label>
+            <select id="ptype" name="ptype">
+                <option value="">Any</option>
+                <option value="House">House</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Commercial Building">Commercial Building</option>
+                <option value="Vacation Home">Vacation Home</option>
+                <option value="Land">Land</option>
+            </select>
+        </div>
+        <div><label for="min_bed">Min Bedrooms:</label><input type="number" id="min_bed" name="min_bed" min="0"></div>
+        <div><label for="max_bed">Max Bedrooms:</label><input type="number" id="max_bed" name="max_bed" min="0"></div>
+        <div><label for="min_price">Min Price:</label><input type="number" id="min_price" name="min_price" min="0"></div>
+        <div><label for="max_price">Max Price:</label><input type="number" id="max_price" name="max_price" min="0"></div>
+        <div>
+            <label for="order_by">Order by:</label>
+            <select id="order_by" name="order_by">
+                <option value="">None</option>
+                <option value="price">Price</option>
+                <option value="bedrooms">Bedrooms</option>
+            </select>
+        </div>
+        <div><input type="submit" value="Search" class="btn"></div>
+    </form>
+    <div class="property-details">
+        {% for r in results %}
+            <div class="property-card">
+                <h3>Property ID: {{ r[0] }}</h3>
+                <p>Address: {{ r[1] }}, {{ r[2] }}, {{ r[3] }} {{ r[4] }}</p>
+                <p class="price">Price: ${{ r[5] }}</p>
+                <p>Type: {{ r[6] }}</p>
+                <p>Description: {{ r[7] }}</p>
+                <p>Bedrooms: {{ r[8] if r[8] else 'N/A' }}</p>
+                <p>Square Footage: {{ r[9] }}</p>
+                <div class="neighborhood-info">
+                    <p>Neighborhood: {{ r[10] if r[10] else 'N/A' }}</p>
+                    <p>Crime Rate: {{ r[11] if r[11] else 'N/A' }}</p>
+                    <p>Nearby Schools: {{ r[12] if r[12] else 'N/A' }}</p>
+                </div>
+                {% if r[6] == 'Apartment' and r[13] %}
+                    <p>Floor: {{ r[13] }}</p>
+                {% elif r[6] == 'Land' and r[14] %}
+                    <p>Purpose: {{ r[14] }}</p>
+                {% elif r[6] == 'Commercial Building' and r[15] %}
+                    <p>Business Type: {{ r[15] }}</p>
+                {% endif %}
+                {% if session.get('role') == 'renter' %}
+                    <div class="btn-group">
+                        <a href="{{ url_for('bookings.book_property', property_id=r[0]) }}" class="btn">Book</a>
+                    </div>
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}

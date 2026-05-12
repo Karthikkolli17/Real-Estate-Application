@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Add Neighborhood - Real Estate Management{% endblock %}
+{% block heading %}<h2>Add Neighborhood</h2>{% endblock %}
+{% block content %}
+    <form method="post">
+        <div><label for="name">Name:</label><input type="text" id="name" name="name" required></div>
+        <div><label for="crime">Crime Rate (0-100):</label><input type="number" id="crime" name="crime" min="0" max="100" required></div>
+        <div><label for="schools">Nearby Schools:</label><input type="number" id="schools" name="schools" min="0" required></div>
+        <input type="submit" value="Add" class="btn">
+    </form>
+    <a href="{{ url_for('neighborhoods.list_neighborhoods') }}" class="btn">Back</a>
+{% endblock %}

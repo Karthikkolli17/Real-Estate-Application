@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Edit Address - Real Estate Management{% endblock %}
+{% block heading %}<h2>Edit Address</h2>{% endblock %}
+{% block content %}
+    <form method="post">
+        <div><label for="street">Street:</label><input type="text" id="street" name="street" value="{{ addr[0] }}" required></div>
+        <div><label for="city">City:</label><input type="text" id="city" name="city" value="{{ addr[1] }}" required></div>
+        <div><label for="state">State:</label><input type="text" id="state" name="state" value="{{ addr[2] }}" required></div>
+        <div><label for="zip">Zip:</label><input type="text" id="zip" name="zip" value="{{ addr[3] }}" required></div>
+        <div><label><input type="checkbox" name="primary" {% if addr[4] %}checked{% endif %}> Primary Address</label></div>
+        <input type="submit" value="Update">
+    </form>
+    <a href="{{ url_for('addresses.list_addresses') }}" class="btn">Back</a>
+{% endblock %}

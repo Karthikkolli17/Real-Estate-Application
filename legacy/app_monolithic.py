@@ -1,10 +1,15 @@
+# NOTE: This is the pre-refactor monolithic version, kept for reference only.
+# The maintained version lives under app/ and is wired up via run.py.
+
+import os
+
 from flask import Flask, request, redirect, url_for, session, render_template_string, flash, abort
 import psycopg2
 from psycopg2 import errors
 from datetime import datetime, timedelta
 
 app = Flask(__name__)
-app.secret_key = 'supersecretkey'
+app.secret_key = os.getenv("SECRET_KEY", "")
 
 
 def create_app():
@@ -12,11 +17,11 @@ def create_app():
 
 def get_db_connection():
     return psycopg2.connect(
-        host="localhost",
-        port=5433,
-        database="realestate_db",
-        user="postgres",
-        password="1234"
+        host=os.getenv("DB_HOST", "localhost"),
+        port=int(os.getenv("DB_PORT", "5433")),
+        database=os.getenv("DB_NAME", "realestate_db"),
+        user=os.getenv("DB_USER", "postgres"),
+        password=os.getenv("DB_PASSWORD", ""),
     )
 
 def get_user_role(email):

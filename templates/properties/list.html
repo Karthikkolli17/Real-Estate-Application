@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Properties - Real Estate Management{% endblock %}
+{% block heading %}<h2>Your Properties</h2>{% endblock %}
+{% block content %}
+    <a href="{{ url_for('properties.add') }}" class="btn">Add Property</a>
+    <div class="property-details">
+        {% for prop in properties %}
+            <div class="property-card">
+                <h3>Property ID: {{ prop[0] }}</h3>
+                <p>Address: {{ prop[1] }}, {{ prop[2] }}, {{ prop[3] }} {{ prop[4] }}</p>
+                <p>Price: ${{ prop[5] }}</p>
+                <p>Status: {{ 'Available' if prop[6] else 'Unavailable' }}</p>
+                <p>Square Footage: {{ prop[7] }}</p>
+                <p>Description: {{ prop[8] }}</p>
+                <p>Type: {{ prop[9] }}</p>
+                <p>Neighborhood: {{ prop[10] if prop[10] else 'N/A' }}</p>
+                {% if prop[11] %}<p>Bedrooms: {{ prop[11] }}</p>{% endif %}
+                {% if prop[9] == 'Apartment' and prop[12] %}
+                    <p>Floor: {{ prop[12] }}</p>
+                {% elif prop[9] == 'Land' and prop[13] %}
+                    <p>Purpose: {{ prop[13] }}</p>
+                {% elif prop[9] == 'Commercial Building' and prop[14] %}
+                    <p>Business Type: {{ prop[14] }}</p>
+                {% endif %}
+                <div class="btn-group">
+                    <a href="{{ url_for('properties.edit', property_id=prop[0]) }}" class="btn">Edit</a>
+                    <a href="{{ url_for('properties.delete', property_id=prop[0]) }}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}

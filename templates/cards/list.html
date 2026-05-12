@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Credit Cards - Real Estate Management{% endblock %}
+{% block heading %}<h2>Your Credit Cards</h2>{% endblock %}
+{% block content %}
+    <a href="{{ url_for('cards.add') }}" class="btn">Add Credit Card</a>
+    <div class="property-details">
+        {% for card in cards %}
+            <div class="credit-card">
+                <h3>Card Number: {{ card[0] }}</h3>
+                <p>CVV: {{ card[1] }}</p>
+                <p>Expiry: {{ card[2].strftime('%m/%Y') }}</p>
+                <p>Billing Address: {{ card[4] }}, {{ card[5] }}, {{ card[6] }} {{ card[7] if card[4] else 'N/A' }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('cards.edit', card_number=card[0]) }}" class="btn">Edit</a>
+                    <a href="{{ url_for('cards.delete', card_number=card[0]) }}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}

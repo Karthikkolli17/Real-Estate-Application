@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block heading %}<h1>Real Estate Management</h1>{% endblock %}
+{% block content %}
+    {% if user %}
+        <p>Welcome, {{ name }} ({{ role }})</p>
+        <nav>
+            {% if role == 'renter' %}
+                <a href="{{ url_for('addresses.list_addresses') }}">Manage Addresses</a>
+                <a href="{{ url_for('cards.list_cards') }}">Manage Credit Cards</a>
+                <a href="{{ url_for('bookings.list_bookings') }}">My Bookings</a>
+                <a href="{{ url_for('search.search') }}">Search Properties</a>
+                <a href="{{ url_for('rewards.view') }}">View Reward Points</a>
+                <a href="{{ url_for('rewards.history') }}">Reward Points History</a>
+            {% elif role == 'agent' %}
+                <a href="{{ url_for('properties.list_properties') }}">Manage Properties</a>
+                <a href="{{ url_for('bookings.list_bookings') }}">View Bookings</a>
+                <a href="{{ url_for('search.search') }}">Search Properties</a>
+                <a href="{{ url_for('neighborhoods.list_neighborhoods') }}">Manage Neighborhoods</a>
+            {% endif %}
+            <a href="{{ url_for('auth.logout') }}">Logout</a>
+        </nav>
+    {% else %}
+        <nav>
+            <a href="{{ url_for('auth.login') }}">Login</a>
+            <a href="{{ url_for('auth.register') }}">Register</a>
+        </nav>
+    {% endif %}
+{% endblock %}

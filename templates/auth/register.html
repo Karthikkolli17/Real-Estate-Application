@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Register - Real Estate Management{% endblock %}
+{% block heading %}<h2>Register</h2>{% endblock %}
+{% block content %}
+    <form method="post">
+        <div>
+            <label for="name">Name:</label>
+            <input type="text" id="name" name="name" required>
+        </div>
+        <div>
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div>
+            <label for="user_type">Role:</label>
+            <select id="user_type" name="user_type" required>
+                <option value="renter">Renter</option>
+                <option value="agent">Agent</option>
+            </select>
+        </div>
+        <div id="agent-fields" style="display:none;">
+            <div><label for="job_title">Job Title:</label><input type="text" id="job_title" name="job_title"></div>
+            <div><label for="agency">Agency:</label><input type="text" id="agency" name="agency"></div>
+            <div><label for="contact_info">Contact Info:</label><input type="text" id="contact_info" name="contact_info"></div>
+        </div>
+        <div id="renter-fields" style="display:none;">
+            <div><label for="budget">Budget:</label><input type="number" id="budget" name="budget" step="0.01"></div>
+            <div><label for="move_in_date">Move-in Date:</label><input type="date" id="move_in_date" name="move_in_date"></div>
+            <div><label for="preferred_location">Preferred Location:</label><input type="text" id="preferred_location" name="preferred_location"></div>
+            <div><label><input type="checkbox" id="join_rewards" name="join_rewards"> Join Reward Program</label></div>
+        </div>
+        <input type="submit" value="Register">
+    </form>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}
+{% block scripts %}
+<script>
+    function toggleFields() {
+        var userType = document.getElementById('user_type').value;
+        document.getElementById('agent-fields').style.display = userType === 'agent' ? 'block' : 'none';
+        document.getElementById('renter-fields').style.display = userType === 'renter' ? 'block' : 'none';
+    }
+    document.getElementById('user_type').addEventListener('change', toggleFields);
+    window.onload = toggleFields;
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{# Shared property form JS for type-specific field visibility #}
+<script>
+    function showTypeSpecificFields() {
+        const type = document.getElementById('type').value;
+        document.getElementById('rooms-field').style.display =
+            (type === 'House' || type === 'Apartment' || type === 'Vacation Home') ? 'block' : 'none';
+        document.getElementById('building-type-field').style.display =
+            type === 'Apartment' ? 'block' : 'none';
+        document.getElementById('business-type-field').style.display =
+            type === 'Commercial Building' ? 'block' : 'none';
+        document.getElementById('purpose-field').style.display =
+            type === 'Land' ? 'block' : 'none';
+    }
+    showTypeSpecificFields();
+</script>

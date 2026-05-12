@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Addresses - Real Estate Management{% endblock %}
+{% block heading %}<h2>Your Addresses</h2>{% endblock %}
+{% block content %}
+    <a href="{{ url_for('addresses.add') }}" class="btn">Add Address</a>
+    <div class="property-details">
+        {% for addr in addresses %}
+            <div class="address-card">
+                <h3>Address ID: {{ addr[0] }}</h3>
+                <p>{{ addr[1] }}, {{ addr[2] }}, {{ addr[3] }} {{ addr[4] }}</p>
+                <p>Primary: {{ 'Yes' if addr[5] else 'No' }}</p>
+                <div class="btn-group">
+                    <a href="{{ url_for('addresses.edit', address_id=addr[0]) }}" class="btn">Edit</a>
+                    <a href="{{ url_for('addresses.delete', address_id=addr[0]) }}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}

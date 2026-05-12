@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Edit Property - Real Estate Management{% endblock %}
+{% block heading %}<h2>Edit Property</h2>{% endblock %}
+{% block content %}
+    <form method="post">
+        <div><label for="street">Street:</label><input type="text" id="street" name="street" value="{{ property[0] }}" required></div>
+        <div><label for="city">City:</label><input type="text" id="city" name="city" value="{{ property[1] }}" required></div>
+        <div><label for="state">State:</label><input type="text" id="state" name="state" value="{{ property[2] }}" required></div>
+        <div><label for="zip">Zip:</label><input type="text" id="zip" name="zip" value="{{ property[3] }}" required></div>
+        <div><label for="price">Price:</label><input type="number" id="price" name="price" step="0.01" value="{{ property[4] }}" required></div>
+        <div><label for="available">Available:</label><input type="checkbox" id="available" name="available" {% if property[5] %}checked{% endif %}></div>
+        <div><label for="square_footage">Square Footage:</label><input type="number" id="square_footage" name="square_footage" step="0.01" value="{{ property[6] }}" required></div>
+        <div><label for="description">Description:</label><textarea id="description" name="description" required>{{ property[7] }}</textarea></div>
+        <div>
+            <label for="type">Type:</label>
+            <select id="type" name="type" required onchange="showTypeSpecificFields()">
+                {% for t in ['House', 'Apartment', 'Commercial Building', 'Vacation Home', 'Land'] %}
+                    <option value="{{ t }}" {% if property[8] == t %}selected{% endif %}>{{ t }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div id="rooms-field" style="display: none;">
+            <label for="number_of_rooms">Number of Rooms:</label>
+            <input type="number" id="number_of_rooms" name="number_of_rooms" min="1" value="{{ property[10] if property[10] else '' }}">
+        </div>
+        <div id="building-type-field" style="display: none;">
+            <label for="building_type">Floor:</label>
+            <input type="number" id="building_type" name="building_type" min="1" value="{{ property[11] if property[8] == 'Apartment' and property[11] else '' }}">
+        </div>
+        <div id="business-type-field" style="display: none;">
+            <label for="business_type">Business Type:</label>
+            <input type="text" id="business_type" name="business_type" value="{{ property[13] if property[8] == 'Commercial Building' and property[13] else '' }}">
+        </div>
+        <div id="purpose-field" style="display: none;">
+            <label for="purpose_of_land">Purpose of Land:</label>
+            <textarea id="purpose_of_land" name="purpose_of_land">{{ property[12] if property[8] == 'Land' and property[12] else '' }}</textarea>
+        </div>
+        <div>
+            <label for="neighborhood">Neighborhood:</label>
+            <select id="neighborhood" name="neighborhood" required>
+                {% for n in neighborhoods %}
+                    <option value="{{ n[0] }}" {% if n[0] == property[9] %}selected{% endif %}>{{ n[0] }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="btn-group">
+            <input type="submit" value="Update" class="btn">
+            <a href="{{ url_for('properties.list_properties') }}" class="btn">Back</a>
+        </div>
+    </form>
+{% endblock %}
+{% block scripts %}{% include "properties/form_fields.html" %}{% endblock %}

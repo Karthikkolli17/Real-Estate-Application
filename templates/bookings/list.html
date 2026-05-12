@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Bookings - Real Estate Management{% endblock %}
+{% block heading %}<h2>Bookings</h2>{% endblock %}
+{% block content %}
+    <div class="property-details">
+        {% for b in bookings %}
+            <div class="property-card">
+                <h3>Booking ID: {{ b[0] }}</h3>
+                <p>Property ID: {{ b[1] }}</p>
+                <p>Booking Date: {{ b[2] }}</p>
+                <p>Card: {{ b[3] }}</p>
+                {% if session.get('role') == 'agent' %}
+                    <p>Renter: {{ b[4] }}</p>
+                    <p>Address: {{ b[5] }}, {{ b[6] }}, {{ b[7] }} {{ b[8] }}</p>
+                    <p class="price">Price: {{ b[9] }}</p>
+                    <p>Type: {{ b[10] }}</p>
+                    <p>Description: {{ b[11] }}</p>
+                {% else %}
+                    <p>Address: {{ b[4] }}, {{ b[5] }}, {{ b[6] }} {{ b[7] }}</p>
+                    <p class="price">Price: {{ b[8] }}</p>
+                    <p>Type: {{ b[9] }}</p>
+                    <p>Description: {{ b[10] }}</p>
+                {% endif %}
+                <div class="btn-group">
+                    <a href="{{ url_for('bookings.cancel', booking_id=b[0]) }}" class="btn btn-danger">Cancel</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <a href="{{ url_for('main.home') }}" class="btn">Back to Home</a>
+{% endblock %}
